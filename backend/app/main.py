@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.config import settings
-from app.routers import ghats
+from app.routers import bookings, crowd, gates, ghats, qr_routes
 from database.mongo import get_db
 
 
@@ -25,6 +25,11 @@ async def lifespan(app: FastAPI):
     await asyncio.to_thread(
         db.time_slots.create_index,
         [("ghat_id", 1), ("date", 1), ("slot_code", 1)],
+        unique=True,
+    )
+    await asyncio.to_thread(
+        db.bookings.create_index,
+        "booking_id",
         unique=True,
     )
     yield
@@ -49,3 +54,7 @@ async def health():
 
 
 app.include_router(ghats.router)
+app.include_router(bookings.router)
+app.include_router(crowd.router)
+app.include_router(gates.router)
+app.include_router(qr_routes.router)
