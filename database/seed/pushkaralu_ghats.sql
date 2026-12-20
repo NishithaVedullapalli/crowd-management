@@ -1,0 +1,1 @@
+-- Pushkaralu ghat seed data placeholder.

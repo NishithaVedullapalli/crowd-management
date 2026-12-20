@@ -1,0 +1,1 @@
+-- Initial PostgreSQL schema placeholder.
