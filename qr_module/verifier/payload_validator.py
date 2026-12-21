@@ -1,4 +1,4 @@
-﻿from generator.token_codec import decode_token
+﻿from qr_module.generator.token_codec import decode_token
 
 
 def validate_qr_payload(token: str, secret_key: str | None = None) -> dict:
