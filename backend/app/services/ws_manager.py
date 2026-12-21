@@ -1,4 +1,3 @@
-# WebSocket manager placeholder.
 import asyncio
 from collections import defaultdict
 from typing import Any

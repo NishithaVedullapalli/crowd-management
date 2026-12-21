@@ -1,8 +1,3 @@
-# QR routes placeholder.
-import base64
-import hashlib
-import hmac
-import json
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException
@@ -10,6 +5,8 @@ from pydantic import BaseModel, Field
 
 from app.core.config import settings
 from database.mongo import get_db
+from qr_module.generator.token_codec import encode_token
+from qr_module.verifier.payload_validator import validate_qr_payload
 
 router = APIRouter(prefix="/qr", tags=["qr"])
 
@@ -22,13 +19,12 @@ class QRVerifyRequest(BaseModel):
     token: str = Field(..., min_length=10, max_length=2048)
 
 
-def _signing_key() -> bytes:
-    secret = getattr(settings, "qr_secret", None) or getattr(settings, "secret_key", "dev-qr-secret")
-    return str(secret).encode("utf-8")
-
-
-def _sign_payload(payload_b64: str) -> str:
-    return hmac.new(_signing_key(), payload_b64.encode("utf-8"), hashlib.sha256).hexdigest()
+def _secret_key() -> str:
+    return str(
+        getattr(settings, "qr_secret", None)
+        or getattr(settings, "secret_key", None)
+        or "dev-qr-secret"
+    )
 
 
 @router.post("/issue")
@@ -39,45 +35,51 @@ async def issue_qr_token(payload: QRIssueRequest):
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
 
-    raw_payload = {
+    issued_at = datetime.now(timezone.utc).isoformat()
+    claims = {
+        "pass_id": booking["booking_id"],
         "booking_id": booking["booking_id"],
         "ghat_id": booking["ghat_id"],
         "date": booking["date"],
         "slot_code": booking["slot_code"],
         "people_count": int(booking.get("people_count", 1)),
-        "issued_at": datetime.now(timezone.utc).isoformat(),
+        "issued_at": issued_at,
     }
-    encoded = base64.urlsafe_b64encode(json.dumps(raw_payload, separators=(",", ":")).encode("utf-8")).decode("utf-8")
-    signature = _sign_payload(encoded)
-    token = f"{encoded}.{signature}"
+    token = encode_token(claims, secret_key=_secret_key())
 
-    return {"booking_id": booking_id, "qr_token": token, "payload": raw_payload}
+    return {
+        "booking_id": booking_id,
+        "qr_token": token,
+        "payload": claims,
+    }
 
 
 @router.post("/verify")
 async def verify_qr_token(payload: QRVerifyRequest):
     token = payload.token.strip()
-    if "." not in token:
-        raise HTTPException(status_code=400, detail="Malformed QR token")
-
-    encoded, provided_sig = token.rsplit(".", 1)
-    expected_sig = _sign_payload(encoded)
-    if not hmac.compare_digest(provided_sig, expected_sig):
-        raise HTTPException(status_code=401, detail="Invalid QR signature")
-
     try:
-        padded = encoded + "=" * (-len(encoded) % 4)
-        decoded = json.loads(base64.urlsafe_b64decode(padded.encode("utf-8")).decode("utf-8"))
-    except Exception:
-        raise HTTPException(status_code=400, detail="Invalid QR payload")
+        validated = validate_qr_payload(token, secret_key=_secret_key())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
+    booking_id = validated["pass_id"]
     db = get_db()
-    booking = db.bookings.find_one({"booking_id": decoded.get("booking_id")}, {"_id": 0})
+    booking = db.bookings.find_one({"booking_id": booking_id}, {"_id": 0})
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
 
     return {
         "valid": booking.get("status") != "cancelled",
         "status": booking.get("status"),
-        "payload": decoded,
+        "payload": {
+            "booking_id": booking_id,
+            "pass_id": validated["pass_id"],
+            "slot_id": validated.get("slot_id"),
+            "gate_id": validated.get("gate_id"),
+            "exp": validated["exp"],
+            "ghat_id": booking.get("ghat_id"),
+            "date": booking.get("date"),
+            "slot_code": booking.get("slot_code"),
+            "people_count": int(booking.get("people_count", 1)),
+        },
     }
