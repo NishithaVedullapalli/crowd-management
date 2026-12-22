@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.config import settings
-from app.routers import bookings, crowd, gates, ghats, qr_routes
+from app.routers import auth, bookings, crowd, gates, ghats, qr_routes
 from database.mongo import get_db
 
 
@@ -53,8 +53,10 @@ async def health():
     return {"status": "ok", "service": "ghatslot-backend", "db": "mongodb"}
 
 
+app.include_router(auth.router)
 app.include_router(ghats.router)
 app.include_router(bookings.router)
 app.include_router(crowd.router)
 app.include_router(gates.router)
 app.include_router(qr_routes.router)
+
