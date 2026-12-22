@@ -5,8 +5,9 @@ import { QRCodeSVG } from 'qrcode.react';
 import html2canvas from 'html2canvas';
 import { useBooking } from '../context/BookingContext';
 import { t } from '../data/translations';
-import { Globe2, Waves } from 'lucide-react';
+import { Waves } from 'lucide-react';
 import { GhatSlotLogo } from '../components/GhatSlotLogo';
+import { LanguageSelector } from '../components/LanguageSelector';
 import type { FamilyMember } from '../types';
 
 const emblemUrl = 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Emblem_of_Andhra_Pradesh.svg/240px-Emblem_of_Andhra_Pradesh.svg.png';
@@ -59,25 +60,19 @@ export default function QRTicketPage() {
     <main className="min-h-screen bg-[#F0F7F9] px-4 py-6">
       <div className="mx-auto max-w-lg">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            {!emblemFailed ? (
-              <img src={emblemUrl} alt="Government of Andhra Pradesh Emblem" className="w-9 h-9 object-contain rounded-full bg-white p-0.5 border border-amber-400/70 shadow-sm shrink-0" onError={() => setEmblemFailed(true)} />
-            ) : (
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-amber-400/70 bg-white"><Waves className="h-5 w-5 text-[#0F4C5C]" /></div>
-            )}
-            <div className="h-6 w-px bg-slate-200" />
+          <div className="flex items-center">
             <GhatSlotLogo lang={lang} showSubtitle={false} />
           </div>
-          <button type="button" onClick={() => navigate('/book')} className="rounded-full border-2 border-[#0F4C5C] bg-white px-4 py-2 text-sm font-black text-[#072A36]">← {t(lang, 'newBooking')}</button>
-          {user && <button type="button" onClick={() => navigate('/dashboard')} className="flex items-center gap-2 rounded-full border-2 border-[#0F4C5C] bg-white px-3 py-2 text-xs font-black text-[#072A36]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#0F4C5C] text-[10px] text-white">{user.name.charAt(0).toUpperCase()}</span><span className="hidden sm:inline">{t(lang, 'myProfileBookings')}</span></button>}
+          <button type="button" onClick={() => navigate('/book')} className="whitespace-nowrap rounded-full border-2 border-[#0F4C5C] bg-white px-4 py-2 text-base font-semibold text-[#072A36]">← {t(lang, 'newBooking')}</button>
+          {user && <button type="button" onClick={() => navigate('/dashboard')} className="flex items-center gap-2 whitespace-nowrap rounded-full border-2 border-[#0F4C5C] bg-white px-3 py-2 text-sm font-semibold text-[#072A36]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#0F4C5C] text-[10px] text-white">{user.name.charAt(0).toUpperCase()}</span><span className="hidden sm:inline">{t(lang, 'myProfileBookings')}</span></button>}
           <button
             type="button"
             onClick={() => setDemoActive((active) => !active)}
-            className={`rounded-full px-3 py-2 text-xs font-black shadow ${demoActive ? 'border border-emerald-700 bg-emerald-600 text-white' : 'border border-[#F58220] bg-[#F58220] text-white'}`}
+            className={`whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold shadow ${demoActive ? 'border border-emerald-700 bg-emerald-600 text-white' : 'border border-[#F58220] bg-[#F58220] text-white'}`}
           >
             {t(lang, 'demoSimulator')}: {demoActive ? t(lang, 'active') : t(lang, 'locked')}
           </button>
-          <button type="button" onClick={() => setLang(lang === 'EN' ? 'TE' : 'EN')} className="grid h-10 w-10 place-items-center rounded-full border-2 border-[#0F4C5C] bg-white text-[#072A36]" title={lang === 'EN' ? 'తెలుగు' : 'English'}><Globe2 className="h-5 w-5"/></button>
+          <LanguageSelector lang={lang} setLang={setLang} compact />
         </div>
 
         <div ref={passRef} className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-2xl">
@@ -124,7 +119,7 @@ export default function QRTicketPage() {
               {confirmedTicket.rationCardNumber && <div className="col-span-2"><p className="rounded-lg border border-[#0F4C5C]/30 bg-[#EBF5F7] px-3 py-2 text-xs font-black text-[#072A36]">{t(lang, 'familyRationCardPass')}: {confirmedTicket.rationCardNumber}</p></div>}
               <div><p className="text-[10px] font-bold text-slate-600">{t(lang, 'ghat')}</p><p className="font-black text-[#072A36]">{confirmedTicket.ghatName}</p></div>
               <div><p className="text-[10px] font-bold text-slate-600">{t(lang, 'bookingId')}</p><p className="font-black text-[#072A36]">{confirmedTicket.bookingId}</p></div>
-              <div><p className="text-[10px] font-bold text-slate-600">{t(lang, 'date')}</p><p className="font-bold text-slate-900">{new Date(`${confirmedTicket.date}T00:00:00`).toLocaleDateString(lang === 'TE' ? 'te-IN' : 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</p></div>
+              <div><p className="text-[10px] font-bold text-slate-600">{t(lang, 'date')}</p><p className="font-bold text-slate-900">{new Date(`${confirmedTicket.date}T00:00:00`).toLocaleDateString(lang === 'TE' ? 'te-IN' : lang === 'HI' ? 'hi-IN' : 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</p></div>
               <div><p className="text-[10px] font-bold text-slate-600">{t(lang, 'queueNumber')}</p><p className="font-bold text-slate-900">{confirmedTicket.queueNumber}</p></div>
               <div><p className="text-[10px] font-bold text-slate-600">{t(lang, 'reporting')}</p><p className="font-bold text-slate-900">{confirmedTicket.reportingTime}</p></div>
               <div><p className="text-[10px] font-bold text-slate-600">{t(lang, 'holdingArea')}</p><p className="font-bold text-slate-900">{confirmedTicket.holdingArea}</p></div>

@@ -11,6 +11,7 @@ export interface FamilyMember {
 export interface UserProfile {
   name: string;
   mobile: string;
+  mobileNumber: string;
   pin: string;
   age: number;
   gender: 'Male' | 'Female' | 'Other';
@@ -22,10 +23,10 @@ export interface GhatInfo {
   id: string;
   name: string;
   teluguName: string;
+  hindiName?: string;
   location: string;
   totalCapacity: number;
   availableVacancy: number;
-  crowdStatus: 'LOW' | 'MODERATE' | 'HIGH' | 'PAUSED';
   isRecommended: boolean;
   zone: 'Rajamahendravaram' | 'Kovvur' | 'Nearby';
   village: string;
@@ -43,6 +44,7 @@ export interface TimeSlot {
 
 export interface BookingTicket {
   bookingId: string;
+  userMobile?: string;
   qrToken: string;
   ghatName: string;
   ghatTeluguName?: string;

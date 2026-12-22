@@ -4,16 +4,14 @@ import { CalendarDays, ChevronDown, Clock3, Contact, Eye, EyeOff, Globe2, LifeBu
 import { useBooking } from '../context/BookingContext';
 import { t } from '../data/translations';
 import { GhatSlotLogo } from '../components/GhatSlotLogo';
+import { LanguageSelector } from '../components/LanguageSelector';
 import type { FamilyMember, UserProfile } from '../types';
-
-const emblemUrl = 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Emblem_of_Andhra_Pradesh.svg/240px-Emblem_of_Andhra_Pradesh.svg.png';
 
 export const AuthPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, setUser, setMembers, lang, setLang, registerAccount, findRegisteredAccount } = useBooking();
   const [authOpen, setAuthOpen] = useState(false);
   const [isSignup, setIsSignup] = useState(false);
-  const [emblemFailed, setEmblemFailed] = useState(false);
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
   const [pin, setPin] = useState('');
@@ -30,11 +28,11 @@ export const AuthPage: React.FC = () => {
     { icon: Clock3, title: t(lang, 'featureDynamic') },
     { icon: Radio, title: t(lang, 'featureCrowd') },
     { icon: Sparkles, title: t(lang, 'smartRecommended') },
-    { icon: QrCode, title: lang === 'EN' ? 'QR Pass & Verification' : 'QR పాస్ & ధృవీకరణ' },
+    { icon: QrCode, title: lang === 'EN' ? 'QR Pass & Verification' : lang === 'TE' ? 'QR పాస్ & ధృవీకరణ' : 'QR पास और सत्यापन' },
     { icon: ShieldAlert, title: t(lang, 'featureEmergency') },
     { icon: Globe2, title: t(lang, 'featureMultilingual') },
-    { icon: Users, title: lang === 'EN' ? 'Family Safety' : 'కుటుంబ భద్రత' },
-    { icon: MonitorCog, title: lang === 'EN' ? 'Government Dashboard' : 'ప్రభుత్వ డాష్బోర్డ్' },
+    { icon: Users, title: lang === 'EN' ? 'Family Safety' : lang === 'TE' ? 'కుటుంబ భద్రత' : 'पारिवारिक सुरक्षा' },
+    { icon: MonitorCog, title: lang === 'EN' ? 'Government Dashboard' : lang === 'TE' ? 'ప్రభుత్వ డాష్బోర్డ్' : 'सरकारी डैशबोर्ड' },
   ];
 
   const faqs = [
@@ -52,27 +50,27 @@ export const AuthPage: React.FC = () => {
     if (!/^\d{4}$/.test(pin)) { setError(t(lang, 'validPin')); return; }
     if (isSignup) {
       if (!/^\d{4}$/.test(confirmPin) || pin !== confirmPin) {
-        setError(lang === 'EN' ? '4-digit passwords do not match.' : '4-అంకెల పాస్‌వర్డ్‌లు సరిపోలడం లేదు.');
+        setError(lang === 'EN' ? '4-digit passwords do not match.' : lang === 'TE' ? '4-అంకెల పాస్‌వర్డ్‌లు సరిపోలడం లేదు.' : '4-अंकीय पासवर्ड मेल नहीं खाते।');
         return;
       }
       if (findRegisteredAccount(mobile)) {
-        setError(lang === 'EN' ? 'Mobile number already registered. Please use Login.' : 'మొబైల్ నంబర్ ఇప్పటికే నమోదు చేయబడింది. దయచేసి లాగిన్ ఉపయోగించండి.');
+        setError(lang === 'EN' ? 'Mobile number already registered. Please use Login.' : lang === 'TE' ? 'మొబైల్ నంబర్ ఇప్పటికే నమోదు చేయబడింది. దయచేసి లాగిన్ ఉపయోగించండి.' : 'मोबाइल नंबर पहले से पंजीकृत है। कृपया लॉगिन करें।');
         return;
       }
     } else {
       const account = findRegisteredAccount(mobile);
       if (!account) {
-        setError(lang === 'EN' ? 'Account not found. Please register first.' : 'ఖాతా కనుగొనబడలేదు. దయచేసి ముందుగా నమోదు చేసుకోండి.');
+        setError(lang === 'EN' ? 'Account not found. Please register first.' : lang === 'TE' ? 'ఖాతా కనుగొనబడలేదు. దయచేసి ముందుగా నమోదు చేసుకోండి.' : 'खाता नहीं मिला। कृपया पहले पंजीकरण करें।');
         return;
       }
       if (account.pin !== pin) {
         setPin('');
-        setError(lang === 'EN' ? 'Incorrect 4-digit password. Please try again.' : 'తప్పు 4-అంకెల పాస్‌వర్డ్. దయచేసి మళ్లీ ప్రయత్నించండి.');
+        setError(lang === 'EN' ? 'Incorrect 4-digit password. Please try again.' : lang === 'TE' ? 'తప్పు 4-అంకెల పాస్‌వర్డ్. దయచేసి మళ్లీ ప్రయత్నించండి.' : 'गलत 4-अंकीय पासवर्ड। कृपया फिर प्रयास करें।');
         return;
       }
     }
     if (isSignup && (!name.trim() || age === '' || !gender || !idProofNumber.trim())) {
-      setError(lang === 'EN' ? 'Complete all registration details.' : 'దయచేసి అన్ని నమోదు వివరాలను పూర్తి చేయండి.');
+      setError(lang === 'EN' ? 'Complete all registration details.' : lang === 'TE' ? 'దయచేసి అన్ని నమోదు వివరాలను పూర్తి చేయండి.' : 'कृपया सभी पंजीकरण विवरण पूरा करें।');
       return;
     }
     const loginAccount = !isSignup ? findRegisteredAccount(mobile) : undefined;
@@ -83,6 +81,7 @@ export const AuthPage: React.FC = () => {
     const profile: UserProfile = {
       name: isSignup ? name.trim() : (loginAccount?.name || `Pilgrim (${mobile.slice(-4)})`),
       mobile,
+      mobileNumber: mobile.replace(/\D/g, '').slice(-10),
       pin,
       age: profileAge,
       gender: profileGender,
@@ -101,34 +100,26 @@ export const AuthPage: React.FC = () => {
       <header className="bg-white">
         <div className="bg-[#0F4C5C] px-4 py-1.5 text-center text-[11px] font-semibold text-white">{t(lang, 'govtName')}</div>
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8">
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center gap-3 bg-white text-left">
-            {!emblemFailed ? (
-              <img src={emblemUrl} alt="Government of Andhra Pradesh Emblem" className="w-9 h-9 object-contain rounded-full bg-white p-0.5 border border-amber-400/70 shadow-sm shrink-0" onError={() => setEmblemFailed(true)} />
-            ) : (
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-amber-400/70 bg-white"><Waves className="h-5 w-5 text-[#0F4C5C]" /></div>
-            )}
-            <div className="h-6 w-px bg-slate-200" />
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center bg-white text-left">
             <GhatSlotLogo lang={lang} showSubtitle />
           </button>
-          <nav className="hidden items-center gap-7 text-sm font-bold text-[#072A36] lg:flex">
-            <a href="#home" className="text-[#0F4C5C]">{t(lang, 'home')}</a>
-            <a href="#about" className="hover:text-[#0F4C5C]">{t(lang, 'about')}</a>
-            <a href="#features" className="hover:text-[#0F4C5C]">{t(lang, 'features')}</a>
-            <a href="#faqs" className="hover:text-[#0F4C5C]">{t(lang, 'faqs')}</a>
-            <a href="#contact" className="hover:text-[#0F4C5C]">{t(lang, 'contact')}</a>
+          <nav className="hidden items-center gap-6 text-base font-semibold text-[#072A36] lg:flex">
+            <a href="#home" className="whitespace-nowrap text-[#0F4C5C]">{t(lang, 'home')}</a>
+            <a href="#about" className="whitespace-nowrap hover:text-[#0F4C5C]">{t(lang, 'about')}</a>
+            <a href="#features" className="whitespace-nowrap hover:text-[#0F4C5C]">{t(lang, 'features')}</a>
+            <a href="#faqs" className="whitespace-nowrap hover:text-[#0F4C5C]">{t(lang, 'faqs')}</a>
+            <a href="#contact" className="whitespace-nowrap hover:text-[#0F4C5C]">{t(lang, 'contact')}</a>
           </nav>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setLang(lang === 'EN' ? 'TE' : 'EN')} className="flex items-center gap-1.5 rounded-full border-2 border-[#0F4C5C] bg-white px-3 py-2 text-xs font-bold text-[#072A36]">
-              <Globe2 className="h-4 w-4" />{lang === 'EN' ? 'తెలుగు' : 'English'}<ChevronDown className="h-3 w-3" />
-            </button>
+            <LanguageSelector lang={lang} setLang={setLang} />
             {user ? (
-              <button type="button" onClick={() => navigate('/dashboard')} className="hidden items-center gap-2 rounded-full border-2 border-[#0F4C5C] bg-white px-3 py-2 text-xs font-black text-[#072A36] sm:flex">
+              <button type="button" onClick={() => navigate('/dashboard')} className="hidden items-center gap-2 whitespace-nowrap rounded-full border-2 border-[#0F4C5C] bg-white px-3 py-2 text-sm font-semibold text-[#072A36] sm:flex">
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-[#0F4C5C] text-xs text-white">{user.name.charAt(0).toUpperCase()}</span>
                 <span className="hidden md:inline">{user.name}</span>
                 <span className="hidden lg:inline">{t(lang, 'myProfileBookings')}</span>
               </button>
             ) : (
-              <button type="button" onClick={() => { setIsSignup(false); setAuthOpen(true); }} className="hidden rounded-full bg-[#0F4C5C] px-5 py-2.5 text-sm font-black text-white sm:block">{t(lang, 'login')}</button>
+              <button type="button" onClick={() => { setIsSignup(false); setAuthOpen(true); }} className="hidden whitespace-nowrap rounded-full bg-[#0F4C5C] px-5 py-2.5 text-base font-semibold text-white sm:block">{t(lang, 'login')}</button>
             )}
           </div>
         </div>
@@ -233,7 +224,10 @@ export const AuthPage: React.FC = () => {
             <article className="rounded-2xl border border-slate-200 bg-sky-50/50 p-5">
               <div className="grid h-12 w-12 place-items-center rounded-full bg-[#0F4C5C] text-white"><Mail className="h-5 w-5"/></div>
               <h3 className="mt-4 font-black text-[#072A36]">{t(lang, 'supportEmailCardTitle')}</h3>
-              <a href="mailto:support@ghatslot2027.ap.gov.in" className="mt-3 block break-all text-sm font-black text-[#0F4C5C] underline underline-offset-2">support@ghatslot2027.ap.gov.in</a>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <a href="mailto:support@ghatslot2027.ap.gov.in" className="break-all text-sm font-black text-[#0F4C5C] underline underline-offset-2">support@ghatslot2027.ap.gov.in</a>
+                <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{t(lang, 'demoMail')}</span>
+              </div>
             </article>
             <article className="rounded-2xl border border-slate-200 bg-sky-50/50 p-5">
               <div className="grid h-12 w-12 place-items-center rounded-full bg-[#0F4C5C] text-white"><MapPin className="h-5 w-5"/></div>
@@ -254,14 +248,14 @@ export const AuthPage: React.FC = () => {
             <form onSubmit={submit} className="mt-5 space-y-4">
               {isSignup && (
                 <>
-                  <label className="block text-xs font-black text-[#072A36]">{t(lang, 'fullName')}<div className="mt-1.5 flex items-center rounded-xl border border-slate-300 bg-white px-3"><Contact className="h-4 w-4 text-slate-500"/><input value={name} onChange={(e) => setName(e.target.value)} className="w-full border-0 bg-white px-3 py-3 text-sm text-slate-900 outline-none placeholder-slate-400" placeholder={lang === 'EN' ? 'Enter full name' : 'పూర్తి పేరు నమోదు చేయండి'}/></div></label>
+                  <label className="block text-xs font-black text-[#072A36]">{t(lang, 'fullName')}<div className="mt-1.5 flex items-center rounded-xl border border-slate-300 bg-white px-3"><Contact className="h-4 w-4 text-slate-500"/><input value={name} onChange={(e) => setName(e.target.value)} className="w-full border-0 bg-white px-3 py-3 text-sm text-slate-900 outline-none placeholder-slate-400" placeholder={lang === 'EN' ? 'Enter full name' : lang === 'TE' ? 'పూర్తి పేరు నమోదు చేయండి' : 'पूरा नाम दर्ज करें'}/></div></label>
                   <div className="grid grid-cols-2 gap-3">
-                    <label className="text-xs font-black text-[#072A36]">{lang === 'EN' ? 'Age' : 'వయస్సు'}<input type="number" min="1" max="120" value={age} onChange={(e) => setAge(e.target.value === '' ? '' : Number(e.target.value))} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900"/></label>
+                    <label className="text-xs font-black text-[#072A36]">{lang === 'EN' ? 'Age' : lang === 'TE' ? 'వయస్సు' : 'आयु'}<input type="number" min="1" max="120" value={age} onChange={(e) => setAge(e.target.value === '' ? '' : Number(e.target.value))} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900"/></label>
                     <label className="text-xs font-black text-[#072A36]">{t(lang, 'gender')}<select value={gender} onChange={(e) => setGender(e.target.value as UserProfile['gender'])} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900"><option value="">Select</option><option value="Male">{t(lang, 'male')}</option><option value="Female">{t(lang, 'female')}</option><option value="Other">{t(lang, 'other')}</option></select></label>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <label className="text-xs font-black text-[#072A36]">{t(lang, 'idProofType')}<select value={idProofType} onChange={(e) => setIdProofType(e.target.value as UserProfile['idProofType'])} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900"><option value="Aadhaar">Aadhaar</option><option value="Voter ID">Voter ID</option><option value="PAN">PAN</option><option value="Passport">Passport</option></select></label>
-                    <label className="text-xs font-black text-[#072A36]">{t(lang, 'idProofNumber')}<input value={idProofNumber} onChange={(e) => setIdProofNumber(e.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900" placeholder={idProofType === 'Aadhaar' ? (lang === 'EN' ? '12-digit Aadhaar' : '12 అంకెల ఆధార్') : t(lang, 'idProofNumber')}/></label>
+                    <label className="text-xs font-black text-[#072A36]">{t(lang, 'idProofNumber')}<input value={idProofNumber} onChange={(e) => setIdProofNumber(e.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900" placeholder={idProofType === 'Aadhaar' ? (lang === 'EN' ? '12-digit Aadhaar' : lang === 'TE' ? '12 అంకెల ఆధార్' : '12-अंकीय आधार') : t(lang, 'idProofNumber')}/></label>
                   </div>
                 </>
               )}

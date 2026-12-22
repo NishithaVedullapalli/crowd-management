@@ -1,4 +1,4 @@
-export type Language = 'EN' | 'TE';
+export type Language = 'EN' | 'TE' | 'HI';
 
 export type TranslationKey =
   | 'govtName' | 'tagline' | 'home' | 'about' | 'features' | 'faqs' | 'contact'
@@ -11,18 +11,21 @@ export type TranslationKey =
   | 'welcome' | 'pilgrimBooking' | 'emergencySos' | 'logout' | 'sosSent'
   | 'dismiss' | 'stepDate' | 'stepGhat' | 'stepSlot' | 'stepFamily' | 'stepConfirm'
   | 'selectDate' | 'chooseGhat' | 'selectSlot' | 'familyDetails' | 'confirmation'
-  | 'smartRecommended' | 'paused' | 'low' | 'moderate' | 'high' | 'spots'
+  | 'smartRecommended'
   | 'reportBy' | 'slotFull' | 'placesAvailable' | 'person' | 'primary'
   | 'fullNamePlaceholder' | 'agePlaceholder' | 'gender' | 'male' | 'female'
   | 'other' | 'seniorPriority' | 'addPerson' | 'back' | 'next'
   | 'idProofType' | 'aadhaarCard' | 'voterId' | 'panCard' | 'passport'
   | 'idProofNumber' | 'aadhaarPlaceholder' | 'voterIdPlaceholder'
   | 'panPlaceholder' | 'passportPlaceholder' | 'idProofRequired'
+  | 'aadhaarAlreadyBooked' | 'aadhaarDuplicateInGroup'
+  | 'accountAlreadyBooked' | 'personAlreadyBooked' | 'viewExistingPass'
   | 'aboutTitle' | 'aboutLine1' | 'aboutLine2' | 'aboutLine3' | 'aboutLine4' | 'aboutLine5'
   | 'faqTitle' | 'faq1Question' | 'faq1Answer' | 'faq2Question' | 'faq2Answer'
   | 'faq3Question' | 'faq3Answer' | 'faq4Question' | 'faq4Answer'
   | 'faq5Question' | 'faq5Answer' | 'faq6Question' | 'faq6Answer'
   | 'contactTitle' | 'contactSubtitle' | 'helplineCardTitle' | 'supportEmailCardTitle'
+  | 'demoMail'
   | 'controlRoomCardTitle' | 'tollFree' | 'emergencyControlRoom' | 'controlRoomAddress'
   | 'myProfileBookings' | 'bookNewSlot' | 'profileDetails' | 'pilgrimAccountId'
   | 'registeredMobile' | 'totalPasses' | 'myBookings' | 'viewQrPass'
@@ -38,10 +41,10 @@ export type TranslationKey =
   | 'fetchRationFamily' | 'rationCardMin' | 'rationCard' | 'familyRationCardPass'
   | 'holdingArea' | 'familySafetyIds' | 'member' | 'qrActive'
   | 'qrLocked' | 'keepPass' | 'verifiedPass' | 'downloadPass'
-  | 'preparingPng' | 'allGhats' | 'lowCrowdOnly' | 'rajahmundry' | 'kovvur'
+  | 'preparingPng' | 'allGhats' | 'rajahmundry' | 'kovvur'
   | 'allSlots' | 'morning' | 'afternoon' | 'evening';
 
-export const translations: Record<TranslationKey, Record<Language, string>> = {
+export const translations: Record<TranslationKey, { EN: string; TE: string; HI?: string }> = {
   govtName: { EN: 'Government of Andhra Pradesh · Godavari Pushkaralu 2027', TE: 'ఆంధ్రప్రదేశ్ ప్రభుత్వం · గోదావరి పుష్కరాలు 2027' },
   tagline: { EN: 'Smart Pilgrim Flow Management', TE: 'స్మార్ట్ యాత్రికుల నిర్వహణ' },
   home: { EN: 'Home', TE: 'హోమ్' },
@@ -93,11 +96,6 @@ export const translations: Record<TranslationKey, Record<Language, string>> = {
   familyDetails: { EN: 'Family Details', TE: 'కుటుంబ వివరాలు' },
   confirmation: { EN: 'Booking Confirmation', TE: 'బుకింగ్ నిర్ధారణ' },
   smartRecommended: { EN: 'Smart Recommended', TE: 'స్మార్ట్ సూచన' },
-  paused: { EN: 'PAUSED', TE: 'నిలిపివేయబడింది' },
-  low: { EN: 'LOW', TE: 'తక్కువ' },
-  moderate: { EN: 'MODERATE', TE: 'మధ్యస్థం' },
-  high: { EN: 'HIGH', TE: 'ఎక్కువ' },
-  spots: { EN: 'spots', TE: 'స్థలాలు' },
   reportBy: { EN: 'Report by', TE: 'సమయానికి హాజరు' },
   slotFull: { EN: 'Slot Full', TE: 'స్లాట్ నిండింది' },
   placesAvailable: { EN: 'places available', TE: 'స్థలాలు ఉన్నాయి' },
@@ -120,6 +118,11 @@ export const translations: Record<TranslationKey, Record<Language, string>> = {
   passport: { EN: 'Passport', TE: 'పాస్‌పోర్ట్' },
   idProofNumber: { EN: 'ID Proof Number', TE: 'గుర్తింపు కార్డు నంబర్' },
   aadhaarPlaceholder: { EN: '12-digit Aadhaar Number', TE: '12 అంకెల ఆధార్ నంబర్' },
+  aadhaarAlreadyBooked: { EN: 'A booking already exists with this Aadhaar number. Each Aadhaar number can only be used once.', TE: 'ఈ ఆధార్ నంబర్‌తో ఇప్పటికే బుకింగ్ జరిగింది. ఒక్క ఆధార్ నంబర్‌తో ఒక్కసారి మాత్రమే బుక్ చేయగలరు.' },
+  aadhaarDuplicateInGroup: { EN: 'This Aadhaar number is entered more than once in this group.', TE: 'ఈ గ్రూప్‌లో ఈ ఆధార్ నంబర్ ఒకటి కంటే ఎక్కువసార్లు నమోదు చేయబడింది.' },
+  accountAlreadyBooked: { EN: 'You have already completed a booking with this account. Only one booking is permitted per person for Godavari Pushkaralu 2027.', TE: 'మీరు ఈ ఖాతాతో ఇప్పటికే ఒక బుకింగ్ పూర్తి చేశారు. గోదావరి పుష్కరాలు 2027 కోసం ఒక్క వ్యక్తికి ఒక్కసారి మాత్రమే బుకింగ్ అనుమతించబడుతుంది.' },
+  personAlreadyBooked: { EN: 'This person has already booked a slot. Each person can only book once.', TE: 'ఈ వ్యక్తి ఇప్పటికే స్లాట్ బుక్ చేసుకున్నారు. ఒక్క వ్యక్తి ఒక్కసారి మాత్రమే బుక్ చేయగలరు.' },
+  viewExistingPass: { EN: 'View My Existing Pass', TE: 'నా ఉన్న టికెట్‌ను చూడండి' },
   voterIdPlaceholder: { EN: 'Enter Voter ID Number', TE: 'ఓటరు ID నంబర్ నమోదు చేయండి' },
   panPlaceholder: { EN: 'Enter PAN Number', TE: 'పాన్ నంబర్ నమోదు చేయండి' },
   passportPlaceholder: { EN: 'Enter Passport Number', TE: 'పాస్‌పోర్ట్ నంబర్ నమోదు చేయండి' },
@@ -147,6 +150,7 @@ export const translations: Record<TranslationKey, Record<Language, string>> = {
   contactSubtitle: { EN: 'If you have any queries regarding slot booking, QR pass activation, or ghat assistance, feel free to contact us:', TE: 'స్లాట్ బుకింగ్, QR పాస్ లేదా ఘాట్ సహాయానికి సంబంధించి ఏవైనా సందేహాలు ఉంటే మమ్మల్ని సంప్రదించండి:' },
   helplineCardTitle: { EN: '24/7 Toll-Free Helpline & Emergency', TE: '24/7 ఉచిత సహాయ నంబర్ & అత్యవసరం' },
   supportEmailCardTitle: { EN: 'Official Support Email', TE: 'అధికారిక సహాయ ఇమెయిల్' },
+  demoMail: { EN: 'Demo Mail', TE: 'డెమో మెయిల్' },
   controlRoomCardTitle: { EN: 'District Control Room Address', TE: 'జిల్లా కంట్రోల్ రూమ్ చిరునామా' },
   tollFree: { EN: 'Toll-Free', TE: 'ఉచిత హెల్ప్‌లైన్' },
   emergencyControlRoom: { EN: 'Emergency Control Room', TE: 'అత్యవసర కంట్రోల్ రూమ్' },
@@ -210,7 +214,6 @@ export const translations: Record<TranslationKey, Record<Language, string>> = {
   downloadPass: { EN: 'Download Pilgrim Pass (PNG)', TE: 'యాత్రిక పాస్ డౌన్‌లోడ్ (PNG)' },
   preparingPng: { EN: 'Preparing PNG...', TE: 'PNG సిద్ధమవుతోంది...' },
   allGhats: { EN: 'All Ghats', TE: 'అన్ని ఘాట్లు' },
-  lowCrowdOnly: { EN: 'Low Crowd Only', TE: 'తక్కువ రద్దీ మాత్రమే' },
   rajahmundry: { EN: 'Rajahmundry', TE: 'రాజమహేంద్రవరం' },
   kovvur: { EN: 'Kovvur', TE: 'కొవ్వూరు' },
   allSlots: { EN: 'All', TE: 'అన్నీ' },
@@ -219,6 +222,110 @@ export const translations: Record<TranslationKey, Record<Language, string>> = {
   evening: { EN: 'Evening', TE: 'సాయంత్రం' },
 };
 
+const hindiTranslations: Partial<Record<TranslationKey, string>> = {
+  govtName: 'आंध्र प्रदेश सरकार · गोदावरी पुष्करालु 2027',
+  tagline: 'स्मार्ट तीर्थयात्री प्रवाह प्रबंधन',
+  home: 'होम', about: 'परिचय', features: 'विशेषताएं', faqs: 'प्रश्न', contact: 'संपर्क',
+  login: 'लॉगिन', register: 'नया पंजीकरण', bookBath: 'अपना पवित्र स्नान बुक करें →',
+  heroDate: '26 जून – 7 जुलाई 2027 | 12 दिन',
+  heroTitle: 'गोदावरी पुष्करालु 2027', heroSubtitle: 'स्मार्ट। सुरक्षित। व्यवस्थित।',
+  heroTagline: 'भीड़ का अनुमान लगाएं। जोखिम रोकें। हर तीर्थयात्री की रक्षा करें।',
+  featureDynamic: 'डाइनमिक समय-स्लॉट बुकिंग',
+  featureCrowd: 'रीयल-टाइम भीड़ निगरानी',
+  featureEmergency: 'आपातकालीन सहायता',
+  featureMultilingual: 'बहुभाषी सहायता',
+  featureTitle: 'सुरक्षित और शांतिपूर्ण पुष्करालु के लिए स्मार्ट सुविधाएं',
+  featureSubtitle: 'भीड़ प्रबंधन, सुरक्षा और तीर्थयात्रियों के मार्गदर्शन के लिए AI-संचालित मंच।',
+  footerTogether: 'सुरक्षित गोदावरी पुष्करालु के लिए साथ मिलकर',
+  helpline: 'सरकारी तीर्थयात्री सहायता · हेल्पलाइन 112',
+  fullName: 'पूरा नाम', mobile: 'मोबाइल नंबर', pin: '4-अंकीय पासवर्ड',
+  validMobile: 'कृपया 10 अंकों का वैध भारतीय मोबाइल नंबर दर्ज करें।',
+  validPin: 'कृपया वैध 4-अंकीय पासवर्ड दर्ज करें।',
+  createPassword: '4-अंकीय पासवर्ड बनाएं', confirmPassword: '4-अंकीय पासवर्ड पुष्टि करें',
+  passwordPlaceholder: '4-अंकीय पासवर्ड दर्ज करें', continueBooking: 'बुकिंग जारी रखें →',
+  close: 'बंद करें', pilgrimLogin: 'तीर्थयात्री लॉगिन', newRegistration: 'नया पंजीकरण',
+  welcome: 'स्वागत है', pilgrimBooking: 'तीर्थयात्री स्लॉट बुकिंग',
+  emergencySos: 'आपातकालीन SOS', logout: 'लॉगआउट',
+  sosSent: 'आपातकालीन सहायता अनुरोध घाट नियंत्रण कक्ष को भेज दिया गया है।',
+  dismiss: 'खारिज करें', stepDate: 'तिथि चुनें', stepGhat: 'घाट चुनें',
+  stepSlot: 'समय स्लॉट चुनें', stepFamily: 'परिवार विवरण', stepConfirm: 'पुष्टि करें',
+  selectDate: 'पुष्करालु तिथि चुनें', chooseGhat: 'स्नान घाट चुनें',
+  selectSlot: 'समय स्लॉट चुनें', familyDetails: 'परिवार विवरण',
+  confirmation: 'बुकिंग पुष्टि', smartRecommended: 'स्मार्ट अनुशंसित',
+  reportBy: 'उपस्थित हों', slotFull: 'स्लॉट भर गया', placesAvailable: 'स्थान उपलब्ध हैं',
+  person: 'व्यक्ति', primary: '(मुख्य)', fullNamePlaceholder: 'पूरा नाम',
+  agePlaceholder: 'आयु', gender: 'लिंग', male: 'पुरुष', female: 'महिला', other: 'अन्य',
+  seniorPriority: 'वरिष्ठ नागरिक (60+) · प्राथमिक सहायता',
+  addPerson: 'व्यक्ति जोड़ें', back: 'वापस', next: 'आगे →',
+  idProofType: 'आईडी प्रमाण प्रकार', aadhaarCard: 'आधार कार्ड', voterId: 'वोटर आईडी',
+  panCard: 'पैन कार्ड', passport: 'पासपोर्ट', idProofNumber: 'आईडी प्रमाण नंबर',
+  aadhaarPlaceholder: '12-अंकीय आधार नंबर',
+  aadhaarAlreadyBooked: 'इस आधार नंबर से पहले ही बुकिंग हो चुकी है। प्रत्येक आधार नंबर का उपयोग केवल एक बार किया जा सकता है।',
+  aadhaarDuplicateInGroup: 'यह आधार नंबर इस समूह में एक से अधिक बार दर्ज किया गया है।',
+  accountAlreadyBooked: 'आप इस खाते से पहले ही एक बुकिंग पूरी कर चुके हैं। गोदावरी पुष्करालु 2027 के लिए प्रति व्यक्ति केवल एक बुकिंग की अनुमति है।',
+  personAlreadyBooked: 'इस व्यक्ति ने पहले ही स्लॉट बुक कर लिया है। प्रत्येक व्यक्ति केवल एक बार बुक कर सकता है।',
+  viewExistingPass: 'मेरा मौजूदा पास देखें',
+  voterIdPlaceholder: 'वोटर आईडी नंबर दर्ज करें', panPlaceholder: 'पैन नंबर दर्ज करें',
+  passportPlaceholder: 'पासपोर्ट नंबर दर्ज करें', idProofRequired: 'आईडी प्रमाण नंबर आवश्यक है',
+  aboutTitle: 'GHATSLOT और गोदावरी पुष्करालु 2027 के बारे में',
+  aboutLine1: 'गोदावरी पुष्करालु अखंड गोदावरी के तटों पर मनाया जाने वाला पवित्र 12-दिवसीय पर्व है।',
+  aboutLine2: '2027 का पर्व 26 जून से 7 जुलाई तक राजमहेंद्रवरम और कोव्वूर के घाटों पर आयोजित होगा।',
+  aboutLine3: 'GHATSLOT 2027 लाइव घाट उपलब्धता और गतिशील समय-स्लॉट आरक्षण से भीड़ और लंबी कतारों को रोकता है।',
+  aboutLine4: 'सुरक्षित QR पास प्रवेश से 30 मिनट पहले सक्रिय होते हैं और 60 वर्ष से अधिक तथा दिव्यांग तीर्थयात्रियों के लिए विशेष प्राथमिकता मार्ग उपलब्ध करवाते हैं।',
+  aboutLine5: 'पारिवारिक सुरक्षा आईडी तीर्थयात्रियों के समूहों के समन्वय में मदद करती है, और 24/7 आपातकालीन SOS जिला अधिकारियों से तुरंत संपर्क करता है।',
+  faqTitle: 'अक्सर पूछे जाने वाले प्रश्न',
+  faq1Question: 'क्या गोदावरी पुष्करालु 2027 के लिए स्लॉट बुकिंग अनिवार्य है और क्या कोई शुल्क है?',
+  faq1Answer: 'GHATSLOT 2027 के माध्यम से स्लॉट बुकिंग पूरी तरह निःशुल्क है। लंबी कतार से बचने और प्रमुख स्नान घाटों पर सुचारू प्रवेश के लिए इसकी सिफारिश की जाती है।',
+  faq2Question: 'बुकिंग के बाद मेरा QR कोड लॉक क्यों रहता है और कब सक्रिय होगा?',
+  faq2Answer: 'घाट प्रवेश द्वार पर भीड़ रोकने के लिए आपका QR पास निर्धारित प्रवेश समय से 30 मिनट पहले स्वचालित रूप से सक्रिय होता है। कृपया रिपोर्टिंग समय पर प्रतीक्षा क्षेत्र में पहुंचें।',
+  faq3Question: 'एक पास में कितने परिवार सदस्यों को बुक कर सकता हूं और कौन से आईडी प्रमाण चाहिए?',
+  faq3Answer: 'एक बुकिंग में आप 6 सदस्यों तक पंजीकरण कर सकते हैं। गेट सत्यापन के लिए प्रत्येक तीर्थयात्री का वैध सरकारी आईडी प्रमाण आवश्यक है।',
+  faq4Question: 'वरिष्ठ नागरिक (60+) और दिव्यांग तीर्थयात्रियों के लिए कौन सी सुविधाएं उपलब्ध हैं?',
+  faq4Answer: '60 वर्ष या उससे अधिक आयु के प्रत्येक तीर्थयात्री को स्वचालित प्राथमिकता मिलती है, जिसमें छायादार प्रतीक्षा क्षेत्र, छोटे मार्ग और व्हीलचेयर सहायता शामिल है।',
+  faq5Question: 'यदि मेरा चुना हुआ घाट “PAUSED” हो या अधिक भीड़ दिखाए तो क्या करें?',
+  faq5Answer: 'जब घाट सुरक्षित क्षमता तक पहुंचता है तो अधिकारी अस्थायी रूप से प्रवेश रोक देते हैं। आप पास के अन्य स्मार्ट अनुशंसित घाटों में से एक चुन सकते हैं।',
+  faq6Question: 'पोर्टल में Emergency SOS बटन कैसे काम करता है?',
+  faq6Answer: 'SOS बटन तुरंत राजमहेंद्रवरम जिला नियंत्रण कक्ष, निकटतम घाट पुलिस चौकी और चिकित्सा टीमों को सहायता के लिए सूचना भेजता है।',
+  contactTitle: 'संपर्क करें • 24/7 तीर्थयात्री हेल्पडेस्क',
+  contactSubtitle: 'स्लॉट बुकिंग, QR पास सक्रियण या घाट सहायता से संबंधित प्रश्नों के लिए हमसे संपर्क करें:',
+  helplineCardTitle: '24/7 टोल-फ्री हेल्पलाइन और आपातकालीन',
+  supportEmailCardTitle: 'आधिकारिक सहायता ईमेल', demoMail: 'डेमो मेल',
+  controlRoomCardTitle: 'जिला नियंत्रण कक्ष पता',
+  tollFree: 'टोल-फ्री', emergencyControlRoom: 'आपातकालीन नियंत्रण कक्ष',
+  controlRoomAddress: 'पुष्करालु कमांड और नियंत्रण केंद्र, कलेक्टरेट कॉम्प्लेक्स, राजमहेंद्रवरम, आंध्र प्रदेश',
+  myProfileBookings: 'मेरी प्रोफाइल और बुकिंग', bookNewSlot: '+ नया स्लॉट बुक करें',
+  profileDetails: 'प्रोफाइल विवरण', pilgrimAccountId: 'तीर्थयात्री खाता आईडी',
+  registeredMobile: 'पंजीकृत मोबाइल नंबर', totalPasses: 'कुल पास',
+  myBookings: 'मेरी बुकिंग', viewQrPass: 'QR पास देखें',
+  cancelPass: 'पास रद्द करें', cancelConfirm: 'क्या आप इस बुकिंग को रद्द करना चाहते हैं?',
+  noBookings: 'कोई बुकिंग नहीं मिली', bookFirstSlot: 'अपना पहला स्लॉट बुक करें',
+  cancelled: 'रद्द', editProfile: 'प्रोफाइल संपादित करें', save: 'सहेजें',
+  ghat: 'घाट', date: 'तिथि', reporting: 'रिपोर्टिंग समय', entryWindow: 'प्रवेश समय',
+  qrNotice: 'आपका QR पास प्रवेश समय से 30 मिनट पहले सक्रिय होगा।',
+  confirmGenerate: 'पुष्टि करें और पास बनाएं',
+  sereneDarshan: 'शांत दर्शन', safeRoutes: 'सुरक्षित मार्ग', totalGhats: 'कुल घाट',
+  safeCapacity: 'सुरक्षित क्षमता', govGuidelines: 'सरकारी दिशानिर्देश',
+  newBooking: 'नई बुकिंग', demoSimulator: 'डेमो सिमुलेटर',
+  active: 'सक्रिय', locked: 'लॉक', pilgrimPass: 'तीर्थयात्री पास',
+  bookingId: 'बुकिंग आईडी', queueNumber: 'कतार नंबर',
+  selectVillage: 'गांव चुनें', searchVillage: 'गांव खोजें',
+  ghatCount: 'घाट', ghatCountOne: 'घाट',
+  selectGhatInVillage: '{village} में घाट चुनें', selectGhatPrompt: 'चुनने के लिए पहले गांव चुनें',
+  chooseVillagePrompt: 'नीचे से अपना गांव चुनें', noGhatsFound: 'कोई घाट नहीं मिला',
+  individualBooking: 'व्यक्तिगत बुकिंग', rationFamilyBooking: 'राशन परिवार बुकिंग',
+  rationCardLabel: 'राशन कार्ड नंबर', rationCardPlaceholder: 'राशन कार्ड नंबर दर्ज करें',
+  fetchRationFamily: 'राशन परिवार प्राप्त करें', rationCardMin: 'कम से कम 8 अंकों का राशन कार्ड नंबर दर्ज करें',
+  rationCard: 'राशन कार्ड', familyRationCardPass: 'परिवार राशन कार्ड पास',
+  holdingArea: 'प्रतीक्षा क्षेत्र', familySafetyIds: 'परिवार सुरक्षा आईडी',
+  member: 'सदस्य', qrActive: 'QR सक्रिय', qrLocked: 'QR लॉक है',
+  keepPass: 'रिपोर्टिंग समय से पहले यह पास तैयार रखें',
+  verifiedPass: 'सत्यापित प्रवेश पास · GHATSLOT 2027 · गोदावरी पुष्करालु',
+  downloadPass: 'तीर्थयात्री पास डाउनलोड करें', preparingPng: 'PNG तैयार हो रहा है...',
+  allGhats: 'सभी घाट', rajahmundry: 'राजमहेंद्रवरम', kovvur: 'कोव्वूर',
+  allSlots: 'सभी', morning: 'सुबह', afternoon: 'दोपहर', evening: 'शाम',
+};
+
 export function t(lang: Language, key: TranslationKey): string {
+  if (lang === 'HI') return hindiTranslations[key] || translations[key].HI || translations[key].EN;
   return translations[key][lang];
 }
