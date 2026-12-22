@@ -9,13 +9,15 @@ export function GhatSlotLogo({ showSubtitle = true, lang = 'EN' }: GhatSlotLogoP
   const subtitle =
     lang === 'TE'
       ? 'స్మార్ట్ యాత్రికుల దర్శన పోర్టల్'
-      : 'Smart Pilgrim Flow Management';
+      : lang === 'HI'
+        ? 'स्मार्ट यात्री प्रवाह प्रबंधन'
+        : 'Smart Pilgrim Flow Management';
 
   return (
     <div className="flex items-center gap-2.5" aria-label="GHATSLOT 2027">
       <svg
-        width="44"
-        height="44"
+        width="48"
+        height="48"
         viewBox="0 0 44 44"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
@@ -38,11 +40,11 @@ export function GhatSlotLogo({ showSubtitle = true, lang = 'EN' }: GhatSlotLogoP
       </svg>
       <div className="min-w-0">
         <div className="flex items-center gap-1.5">
-          <span className="text-[15px] font-black leading-none tracking-tight text-[#072A36]">GHATSLOT</span>
+          <span className="whitespace-nowrap text-lg font-extrabold leading-none tracking-tight text-[#072A36]">GHATSLOT</span>
           <span className="rounded-full bg-[#F58220] px-1.5 py-0.5 text-[9px] font-black leading-none text-white">2027</span>
         </div>
         {showSubtitle && (
-          <p className="mt-1 text-[8px] font-bold leading-tight text-slate-600">
+          <p className="mt-1 whitespace-nowrap text-xs font-bold leading-tight text-slate-600">
             {subtitle}
           </p>
         )}
