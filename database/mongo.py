@@ -36,10 +36,15 @@ def get_db() -> Database:
     return get_client()[settings.mongodb_db]
 
 
+class _LazyClientProxy:
+    def __getattr__(self, name: str):
+        return getattr(get_client(), name)
+
+
 class _LazyDbProxy:
     def __getattr__(self, name: str):
         return getattr(get_db(), name)
 
 
-client = _LazyDbProxy()
+client = _LazyClientProxy()
 db = _LazyDbProxy()
