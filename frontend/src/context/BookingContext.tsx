@@ -1,13 +1,92 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
+import { cancelBookingApi, createBookingApi } from '../api/client';
+import { hashAadhaar, minimizeMembersForStorage, normalizeIdDigits } from '../utils/privacy';
 import type { BookingState, BookingTicket, ConfirmedTicket, FamilyMember, GhatInfo, TimeSlot, UserProfile } from '../types';
 
 export type Language = 'EN' | 'TE' | 'HI';
 
+const AADHAAR_HASHES_KEY = 'ghatslot_aadhaar_hashes_v1';
+
+const GHAT_NAME_TO_ID: Record<string, string> = {
+  'kotilingala revu': 'G1',
+  'pushkar ghat': 'G2',
+  'saraswati ghat': 'G3',
+  'gowthami ghat': 'G4',
+  'tummalapalli vari revu': 'G5',
+  'sri narasimha nagar ghat': 'G6',
+  'dowleswaram barrage ghat': 'G7',
+  'venkateswara ghat': 'G8',
+  'goshpada kshetram': 'G9',
+  'subrahmanyeswara ghat': 'G10',
+  'nagareswaram ghat': 'G11',
+  'purushottapatnam ghat': 'G12',
+  'seethanagaram ghat': 'G13',
+  'pattiseema ghat': 'G14',
+  'vangalapudi ghat': 'G15',
+};
+
 const normalizeMobile = (mobile: string) => mobile.replace(/\D/g, '').slice(-10);
-const normalizeAadhaar = (aadhaarNumber: string) => aadhaarNumber.replace(/\D/g, '');
+const normalizeAadhaar = (aadhaarNumber: string) => normalizeIdDigits(aadhaarNumber);
 const normalizeIdNumber = (idType: string, idNumber: string) => {
   const normalized = idNumber.replace(/\s|-/g, '').toUpperCase();
-  return idType.toLowerCase() === 'aadhaar' ? normalized.replace(/\D/g, '') : normalized;
+  return idType.toLowerCase().includes('aadhaar') ? normalizeIdDigits(normalized) : normalized;
+};
+
+const maskAadhaarForProfile = (profile: UserProfile): UserProfile => {
+  if (profile.idProofType?.toLowerCase().includes('aadhaar')) {
+    const digits = normalizeIdDigits(profile.idProofNumber || '');
+    if (digits.length >= 4) {
+      return { ...profile, idProofNumber: `XXXX-XXXX-${digits.slice(-4)}` };
+    }
+  }
+  return profile;
+};
+
+const readStoredHashes = (): string[] => {
+  try {
+    const raw = localStorage.getItem(AADHAAR_HASHES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const saveStoredHashes = (hashes: string[]) => {
+  try {
+    const unique = Array.from(new Set(hashes.filter(Boolean)));
+    localStorage.setItem(AADHAAR_HASHES_KEY, JSON.stringify(unique));
+  } catch {
+    // ignore storage errors
+  }
+};
+
+const inferGhatId = (ticket: ConfirmedTicket): string | null => {
+  const directId = (ticket as ConfirmedTicket & { ghatId?: string }).ghatId?.trim().toUpperCase();
+  if (directId && /^G\d{1,2}$/.test(directId)) {
+    return directId;
+  }
+
+  const name = (ticket.ghatName || '').trim().toLowerCase();
+  for (const [key, id] of Object.entries(GHAT_NAME_TO_ID)) {
+    if (name.includes(key)) return id;
+  }
+
+  return null;
+};
+
+const inferSlotCode = (ticket: ConfirmedTicket): string => {
+  const direct = (ticket as ConfirmedTicket & { slotCode?: string }).slotCode?.trim();
+  if (direct && (direct.includes('AM') || direct.includes('PM'))) {
+    return direct;
+  }
+
+  const source = (ticket.entryWindow || ticket.reportingTime || '').trim();
+  if (source.includes('AM') || source.includes('PM')) {
+    return source.replace(/\s*[-–]\s*/, ' - ');
+  }
+
+  return '04:30 - 05:00 AM';
 };
 
 export function hasPersonAlreadyBooked(params: { userMobile?: string; idType?: string; idNumber?: string }): { blocked: boolean; reason: 'account' | 'id' | null } {
@@ -30,8 +109,9 @@ export function hasPersonAlreadyBooked(params: { userMobile?: string; idType?: s
       const idAlreadyBooked = activeBookings.some((ticket) =>
         ticket.members?.some((member) => {
           const memberIdType = ((member as FamilyMember & { idType?: string }).idType || member.idProofType || '').trim().toLowerCase();
-          return memberIdType === idType
-            && normalizeIdNumber(memberIdType, member.idProofNumber) === idNumber;
+          if (memberIdType !== idType) return false;
+          if (member.idProofNumber.includes('XXXX')) return false;
+          return normalizeIdNumber(memberIdType, member.idProofNumber) === idNumber;
         })
       );
       if (idAlreadyBooked) return { blocked: true, reason: 'id' };
@@ -57,7 +137,9 @@ export function isAadhaarAlreadyBooked(aadhaarNumber: string): boolean {
       if (ticket.status === 'CANCELLED') return false;
       return ticket.members?.some((member) => {
         const idType = ((member as FamilyMember & { idType?: string }).idType || member.idProofType || '').toLowerCase();
-        return idType === 'aadhaar' && normalizeAadhaar(member.idProofNumber) === normalized;
+        if (!idType.includes('aadhaar')) return false;
+        if (member.idProofNumber.includes('XXXX')) return false;
+        return normalizeAadhaar(member.idProofNumber) === normalized;
       });
     });
   } catch {
@@ -120,7 +202,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
         if (parsedUsers.length > 0) {
           const normalized = parsedUsers.map((profile) => {
             const mobile = normalizeMobile(profile.mobileNumber || profile.mobile);
-            return { ...profile, mobile, mobileNumber: mobile };
+            return maskAadhaarForProfile({ ...profile, mobile, mobileNumber: mobile });
           });
           if (!normalized.some((profile) => normalizeMobile(profile.mobile) === demoAccount.mobile)) {
             normalized.unshift(demoAccount);
@@ -182,6 +264,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
           return parsed.map((ticket) => ({
             ...ticket,
             userMobile: normalizeMobile(ticket.userMobile || '9876543210'),
+            members: minimizeMembersForStorage(ticket.members || []),
           }));
         }
       }
@@ -195,9 +278,10 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   const userBookings = bookings.filter((ticket) => normalizeMobile(ticket.userMobile || '') === activeMobile);
 
   const persistUsers = (nextUsers: UserProfile[]) => {
-    setRegisteredUsers(nextUsers);
-    localStorage.setItem('ghatslot_users', JSON.stringify(nextUsers));
-    localStorage.setItem('ghatslot_registered_users', JSON.stringify(nextUsers));
+    const maskedUsers = nextUsers.map(maskAadhaarForProfile);
+    setRegisteredUsers(maskedUsers);
+    localStorage.setItem('ghatslot_users', JSON.stringify(maskedUsers));
+    localStorage.setItem('ghatslot_registered_users', JSON.stringify(maskedUsers));
   };
 
   const resetBookingDraft = () => {
@@ -220,7 +304,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     }
 
     const mobile = normalizeMobile(nextUser.mobileNumber || nextUser.mobile);
-    const normalized = { ...nextUser, mobile, mobileNumber: mobile };
+    const normalized = maskAadhaarForProfile({ ...nextUser, mobile, mobileNumber: mobile });
     const previousMobile = normalizeMobile(user?.mobileNumber || user?.mobile || '');
     setUserState(normalized);
     localStorage.setItem('ghatslot_current_user_mobile', mobile);
@@ -262,27 +346,76 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     }
 
     const ticketAadhaars = ticket.members
-      .filter((member) => member.idProofType?.toLowerCase() === 'aadhaar')
+      .filter((member) => member.idProofType?.toLowerCase().includes('aadhaar'))
       .map((member) => normalizeAadhaar(member.idProofNumber))
       .filter((number) => number.length === 12);
     const uniqueAadhaars = new Set(ticketAadhaars);
     if (ticketAadhaars.length !== uniqueAadhaars.size) return false;
     if (ticketAadhaars.some((number) => isAadhaarAlreadyBooked(number))) return false;
 
-    const ownedTicket = {
+    const minimizedTicket: ConfirmedTicket = {
       ...ticket,
       userMobile: activeMobile || normalizeMobile(ticket.userMobile || '9876543210'),
+      members: minimizeMembersForStorage(ticket.members || []),
     };
-    setBookings([ownedTicket, ...bookings.filter((item) => item.bookingId !== ownedTicket.bookingId)]);
+
+    if (ticketAadhaars.length > 0) {
+      void Promise.all(ticketAadhaars.map((num) => hashAadhaar(num))).then((newHashes) => {
+        saveStoredHashes([...readStoredHashes(), ...newHashes]);
+      });
+    }
+
+    setBookings([minimizedTicket, ...bookings.filter((item) => item.bookingId !== minimizedTicket.bookingId)]);
+
+    const ghatId = inferGhatId(minimizedTicket);
+    if (ghatId && minimizedTicket.date) {
+      void createBookingApi({
+        ghat_id: ghatId,
+        date: minimizedTicket.date,
+        slot_code: inferSlotCode(minimizedTicket),
+        people_count: Math.max(1, minimizedTicket.members?.length || 1),
+        user_id: minimizedTicket.userMobile || null,
+      })
+        .then(({ booking }) => {
+          if (!booking?.booking_id) return;
+          setBookingsState((prev) => {
+            const updated = prev.map((item) =>
+              item.bookingId === minimizedTicket.bookingId
+                ? { ...item, bookingId: booking.booking_id }
+                : item
+            );
+            localStorage.setItem('ghatslot_bookings', JSON.stringify(updated));
+            return updated;
+          });
+          setConfirmedTicket((prev) =>
+            prev && prev.bookingId === minimizedTicket.bookingId
+              ? { ...prev, bookingId: booking.booking_id }
+              : prev
+          );
+        })
+        .catch(() => {
+          // Keep local pass intact if backend rejects or is offline.
+        });
+    }
+
     return true;
   };
 
   const cancelBooking = (bookingId: string) => {
+    const target = bookings.find(
+      (ticket) => ticket.bookingId === bookingId && normalizeMobile(ticket.userMobile || '') === activeMobile
+    );
     setBookings(bookings.map((ticket) =>
       ticket.bookingId === bookingId && normalizeMobile(ticket.userMobile || '') === activeMobile
         ? { ...ticket, status: 'CANCELLED' as const }
         : ticket
     ));
+
+    if (target?.bookingId?.startsWith('BKG-')) {
+      void cancelBookingApi(target.bookingId, 'Cancelled by pilgrim').catch(() => {
+        // Keep local cancellation if backend is unreachable.
+      });
+    }
   };
 
   const setRationCardNumber = (nextRationCardNumber: string) => {
@@ -297,7 +430,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   const registerAccount = (profile: UserProfile) => {
     const mobile = normalizeMobile(profile.mobileNumber || profile.mobile);
     if (findRegisteredAccount(mobile)) return false;
-    persistUsers([...registeredUsers, { ...profile, mobile, mobileNumber: mobile }]);
+    persistUsers([...registeredUsers, maskAadhaarForProfile({ ...profile, mobile, mobileNumber: mobile })]);
     return true;
   };
 

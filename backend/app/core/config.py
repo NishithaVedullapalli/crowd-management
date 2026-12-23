@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     mongodb_uri: str = "mongodb://localhost:27017"
     mongodb_db: str = "ghatslot_db"
     cors_origins: str = "http://localhost:5173"
+    qr_secret: str = "dev-qr-secret"
+    secret_key: str = "dev-secret-key"
 
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 

@@ -1,5 +1,4 @@
-# Booking service placeholder.
-from datetime import datetime, timezone
+﻿from datetime import datetime, timezone
 from uuid import uuid4
 
 from database.mongo import get_db
@@ -11,6 +10,10 @@ def create_booking(
     slot_code: str,
     people_count: int,
     user_id: str | None = None,
+    phone: str | None = None,
+    pilgrim_name: str | None = None,
+    ration_card_number: str | None = None,
+    family_members: list[dict] | None = None,
 ) -> dict:
     if people_count <= 0:
         raise ValueError("people_count must be greater than 0")
@@ -40,12 +43,23 @@ def create_booking(
         "slot_code": slot_code,
         "people_count": people_count,
         "user_id": user_id,
+        "phone": phone,
+        "pilgrim_name": pilgrim_name,
+        "ration_card_number": ration_card_number,
+        "family_members": family_members or [],
         "status": "confirmed",
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     db.bookings.insert_one(doc)
     doc.pop("_id", None)
     return doc
+
+
+def list_user_bookings(phone: str) -> list[dict]:
+    db = get_db()
+    return list(
+        db.bookings.find({"phone": phone}, {"_id": 0}).sort("created_at", -1)
+    )
 
 
 def get_booking(booking_id: str) -> dict | None:
