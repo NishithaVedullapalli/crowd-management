@@ -155,7 +155,7 @@ export default function PilgrimDashboardPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F0F7F9] pb-16">
+    <main className="min-h-screen bg-[#F0F7F9] pb-20 md:pb-8">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <button type="button" onClick={() => navigate('/')} className="flex items-center bg-white text-left">

@@ -37,7 +37,8 @@ export function LanguageSelector({ lang, setLang, compact = false }: LanguageSel
           : 'flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-[#0F4C5C] bg-white px-3 py-2 text-sm font-semibold text-[#072A36]'}
       >
         <Globe2 className="h-4 w-4" />
-        <span>{lang === 'EN' ? 'English' : lang === 'TE' ? 'తెలుగు' : 'हिंदी'}</span>
+        <span className="hidden sm:inline">{lang === 'EN' ? 'English' : lang === 'TE' ? 'తెలుగు' : 'हिंदी'}</span>
+        <span className="sm:hidden">{lang}</span>
         <ChevronDown className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
