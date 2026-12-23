@@ -12,8 +12,6 @@ import { getDueStages, NOTIFICATION_TEMPLATES, type NotificationStage } from '..
 import { getOfflineQrBundle, saveOfflineQrBundle } from '../utils/offlineQr';
 import type { BookingTicket, FamilyMember } from '../types';
 
-const emblemUrl = 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Emblem_of_Andhra_Pradesh.svg/240px-Emblem_of_Andhra_Pradesh.svg.png';
-
 const formatIdProof = (member: FamilyMember) => {
   const number = member.idProofNumber.trim();
   if (member.idProofType === 'Aadhaar' && number.length >= 4) {
@@ -58,89 +56,6 @@ export default function QRTicketPage() {
   const { confirmedTicket, setConfirmedTicket, selectedSlot, lang, setLang, user } = useBooking();
   const [demoActive, setDemoActive] = useState(false);
   const [downloading, setDownloading] = useState(false);
-  const [emblemFailed, setEmblemFailed] = useState(false);
-  const [backendToken, setBackendToken] = useState<string>('');
-  const [qrSource, setQrSource] = useState<'local' | 'backend'>('local');
-  const [verifying, setVerifying] = useState(false);
-  const [verifyStatus, setVerifyStatus] = useState<string | null>(null);
-  const [triggeredStages, setTriggeredStages] = useState<NotificationStage[]>(['confirmed']);
-  const [activeToast, setActiveToast] = useState<NotificationStage | null>('confirmed');
-  const [simMinutesBefore, setSimMinutesBefore] = useState<number | null>(null);
-  const [isOnline, setIsOnline] = useState<boolean>(() =>
-    typeof navigator === 'undefined' ? true : navigator.onLine
-  );
-  const [restoredFromOffline, setRestoredFromOffline] = useState(false);
-
-  useEffect(() => {
-    const onOnline = () => setIsOnline(true);
-    const onOffline = () => setIsOnline(false);
-    window.addEventListener('online', onOnline);
-    window.addEventListener('offline', onOffline);
-    return () => {
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('offline', onOffline);
-    };
-  }, []);
-
-  const activeTicket: BookingTicket | null = confirmedTicket;
-
-  useEffect(() => {
-    if (!activeTicket) {
-      const cached = getOfflineQrBundle();
-      if (cached?.ticket) {
-        setConfirmedTicket(cached.ticket);
-        setBackendToken(cached.qrToken || cached.ticket.qrToken || '');
-        setQrSource(cached.qrSource || 'local');
-        setRestoredFromOffline(true);
-        return;
-      }
-      navigate('/book', { replace: true });
-      return;
-    }
-
-    const detailsQr = buildQrDetailsText(activeTicket);
-    const cached = getOfflineQrBundle(activeTicket.bookingId);
-    const initialToken = cached?.qrToken || activeTicket.qrToken || detailsQr;
-    const initialSource: 'local' | 'backend' = cached?.qrSource === 'backend' ? 'backend' : 'local';
-
-    setBackendToken(initialToken);
-    setQrSource(initialSource);
-    setVerifyStatus(null);
-    setRestoredFromOffline(Boolean(cached && !navigator.onLine));
-
-    saveOfflineQrBundle({
-      bookingId: activeTicket.bookingId,
-      qrToken: detailsQr,
-      qrSource: initialSource,
-      savedAt: new Date().toISOString(),
-      ticket: activeTicket,
-      notifiedStages: cached?.notifiedStages || ['confirmed'],
-    });
-
-    if (activeTicket.bookingId.startsWith('BKG-') && navigator.onLine) {
-      let active = true;
-      issueQrTokenApi(activeTicket.bookingId)
-        .then((res) => {
-          if (!active || !res?.qr_token) return;
-          setBackendToken(res.qr_token);
-          setQrSource('backend');
-          saveOfflineQrBundle({
-            bookingId: activeTicket.bookingId,
-            qrToken: detailsQr,
-            qrSource: 'backend',
-            savedAt: new Date().toISOString(),
-            ticket: activeTicket,
-            notifiedStages: triggeredStages,
-          });
-        })
-        .catch(() => {
-          // Keep local details QR fallback if backend is unreachable.
-        });
-      return () => {
-        active = false;
-      };
-    }
-  }, [activeTicket, navigate, setConfirmedTicket]);
 
   useEffect(() => {
     if (!activeTicket) return;
@@ -300,22 +215,19 @@ export default function QRTicketPage() {
         )}
 
         <div ref={passRef} className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-2xl">
-          <header className="bg-[#0F4C5C] px-5 py-4 text-white">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-3">
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-[#F58220] bg-white">
-                  {!emblemFailed ? <img src={emblemUrl} alt="Andhra Pradesh State Government Emblem" className="h-9 w-9 object-contain" onError={() => setEmblemFailed(true)} /> : <Waves className="h-5 w-5 text-[#0F4C5C]"/>}
-                </div>
-                <div className="hidden h-7 w-px bg-white/30 sm:block" />
+          <header className="bg-[#0F4C5C] text-white">
+            <div className="flex flex-col items-start justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-6">
+              <div className="flex w-full min-w-0 flex-col items-start gap-3 sm:w-auto sm:flex-row sm:items-center">
                 <div className="rounded-xl bg-white px-2 py-1">
                   <GhatSlotLogo lang={lang} showSubtitle />
                 </div>
-                <div>
-                  <p className="whitespace-nowrap text-[9px] font-bold uppercase tracking-wider text-white">{t(lang, 'govtName')}</p>
-                  <h1 className="whitespace-nowrap text-base font-black text-white">{t(lang, 'pilgrimPass')}</h1>
+                <div className="w-full min-w-0 break-words text-left whitespace-normal sm:w-auto">
+                  <p className="break-words whitespace-normal text-[10px] font-bold leading-4 text-white sm:text-xs">
+                    GOVERNMENT OF ANDHRA PRADESH • GODAVARI PUSHKARALU 2027 — GHATSLOT Pilgrim Pass
+                  </p>
                 </div>
               </div>
-              <BadgeCheck className="h-9 w-9 shrink-0 text-[#F58220]" />
+              <BadgeCheck className="h-9 w-9 shrink-0 self-end text-[#F58220] sm:self-center" />
             </div>
           </header>
 
