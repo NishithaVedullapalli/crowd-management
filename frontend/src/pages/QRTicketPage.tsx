@@ -57,7 +57,7 @@ export default function QRTicketPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F0F7F9] px-4 py-6">
+    <main className="min-h-screen bg-[#F0F7F9] px-4 py-6 pb-20 md:pb-8">
       <div className="mx-auto max-w-lg">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center">

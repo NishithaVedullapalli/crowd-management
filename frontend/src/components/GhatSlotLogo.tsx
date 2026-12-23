@@ -21,7 +21,7 @@ export function GhatSlotLogo({ showSubtitle = true, lang = 'EN' }: GhatSlotLogoP
         viewBox="0 0 44 44"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="shrink-0"
+        className="h-10 w-10 shrink-0 sm:h-12 sm:w-12"
         role="img"
         aria-label="GHATSLOT temple and river emblem"
       >
@@ -44,7 +44,7 @@ export function GhatSlotLogo({ showSubtitle = true, lang = 'EN' }: GhatSlotLogoP
           <span className="rounded-full bg-[#F58220] px-1.5 py-0.5 text-[9px] font-black leading-none text-white">2027</span>
         </div>
         {showSubtitle && (
-          <p className="mt-1 whitespace-nowrap text-xs font-bold leading-tight text-slate-600">
+          <p className="mt-1 hidden whitespace-nowrap text-xs font-bold leading-tight text-slate-600 sm:block">
             {subtitle}
           </p>
         )}

@@ -200,7 +200,7 @@ export const BookingFlowPage: React.FC = () => {
   const filteredSlots = slots.filter((slot) => slotFilter === 'ALL' || slot.sessionLabel === slotFilter);
 
   return (
-    <main className="min-h-screen bg-[#F0F7F9] pb-16">
+    <main className="min-h-screen bg-[#F0F7F9] pb-20 md:pb-8">
       {accountHasBooking && (
         <div className="border-b border-red-700 bg-red-50 px-4 py-4 text-red-900">
           <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">

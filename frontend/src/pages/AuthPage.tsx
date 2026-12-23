@@ -99,7 +99,7 @@ export const AuthPage: React.FC = () => {
     <main className="min-h-screen bg-mist text-slate-900">
       <header className="bg-white">
         <div className="bg-[#0F4C5C] px-4 py-1.5 text-center text-[11px] font-semibold text-white">{t(lang, 'govtName')}</div>
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3 lg:px-8">
           <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center bg-white text-left">
             <GhatSlotLogo lang={lang} showSubtitle />
           </button>
@@ -111,7 +111,7 @@ export const AuthPage: React.FC = () => {
             <a href="#contact" className="whitespace-nowrap hover:text-[#0F4C5C]">{t(lang, 'contact')}</a>
           </nav>
           <div className="flex items-center gap-2">
-            <LanguageSelector lang={lang} setLang={setLang} />
+            <LanguageSelector lang={lang} setLang={setLang} compact />
             {user ? (
               <button type="button" onClick={() => navigate('/dashboard')} className="hidden items-center gap-2 whitespace-nowrap rounded-full border-2 border-[#0F4C5C] bg-white px-3 py-2 text-sm font-semibold text-[#072A36] sm:flex">
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-[#0F4C5C] text-xs text-white">{user.name.charAt(0).toUpperCase()}</span>
@@ -119,7 +119,7 @@ export const AuthPage: React.FC = () => {
                 <span className="hidden lg:inline">{t(lang, 'myProfileBookings')}</span>
               </button>
             ) : (
-              <button type="button" onClick={() => { setIsSignup(false); setAuthOpen(true); }} className="hidden whitespace-nowrap rounded-full bg-[#0F4C5C] px-5 py-2.5 text-base font-semibold text-white sm:block">{t(lang, 'login')}</button>
+              <button type="button" onClick={() => { setIsSignup(false); setAuthOpen(true); }} className="whitespace-nowrap rounded-full bg-[#0F4C5C] px-2.5 py-2 text-xs font-semibold text-white sm:px-5 sm:py-2.5 sm:text-base">{t(lang, 'login')}</button>
             )}
           </div>
         </div>
